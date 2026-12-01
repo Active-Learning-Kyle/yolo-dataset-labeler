@@ -23,7 +23,7 @@ The example uses photos of loose fasteners, an assembled bolt, a bolted plate, r
 3. **Choose your classes.** Click **Add Class** for each object type, enter names such as `bolt` and `hex_nut`, then click **Save Classes** and **Start Labeling**. On your first visit, dismiss the box guide with **Got it** or **×**.
 4. **Label and save each photo.** In **Draw**, choose a **New box class** and drag a tight box around each target. Use **Edit** to adjust it. Click **Save** on each photo before **Next**. If you used [**Suggest boxes**](#get-suggestions-for-a-photo), check the suggestions and click **Save reviewed boxes** instead.
 5. **Finish and download.** To keep a photo with no targets, choose **Photo options → Confirm no object**, then **Save**. When every included photo is reviewed, choose **Finish & exit** and then **Download Labeled_data.zip** in **Review & export**.
-6. **If you’re training in Colab.** Find the file in Downloads, click **I have the ZIP**, then return to your workshop Notion page and open the classroom notebook in Part 5D, Step 1. Upload the ZIP as-is through **Files** in your training notebook. See [Continue training in Colab](#continue-training-in-colab).
+6. **If you’re training in Colab.** Find the file in Downloads, click **I have the ZIP**, then return to your workshop Notion page and open the classroom notebook in Part 5B, Step 1. Upload the ZIP as-is through **Files** in your training notebook. See [Continue training in Colab](#continue-training-in-colab).
 
 Returning after a break or a refresh? Choose [**Resume last dataset**](#resume-your-work) on the opening screen.
 
@@ -177,7 +177,7 @@ Labeled_data.zip
     └── bolt-01.txt
 ```
 
-Each box is one line in its image’s label file. The fields are `class_id x_center y_center width height`, with coordinates and dimensions expressed as fractions of the image size. The Part 5D notebook reads your class names from `classes.txt` in the saved order.
+Each box is one line in its image’s label file. The fields are `class_id x_center y_center width height`, with coordinates and dimensions expressed as fractions of the image size. The Part 5B notebook reads your class names from `classes.txt` in the saved order.
 
 After you find `Labeled_data.zip` in Downloads, click **I have the ZIP**. This shows the image, box and background counts and the next step in the workshop Notion page. **Return to dataset** takes you back to your work.
 
@@ -187,7 +187,7 @@ After you find `Labeled_data.zip` in Downloads, click **I have the ZIP**. This s
 
 ## Continue training in Colab
 
-Return to the workshop Notion page and follow **Part 5D, Step 1: Open the classroom notebook** to start training in Google Colab. If you are using the Labeler outside this workshop, open your own training notebook. Sign in if prompted.
+Return to the workshop Notion page and follow **Part 5B, Step 1: Open the classroom notebook** to start training in Google Colab. If you are using the Labeler outside this workshop, open your own training notebook. Sign in if prompted.
 
 If you are using the HKU training notebook, run its cells in order.
 
