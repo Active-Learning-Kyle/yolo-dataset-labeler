@@ -984,6 +984,18 @@ figcaption { margin-top:5px; line-height:1.25; }
     return 1;
   }
 
+  // Image sizes and ZIP checksums of the five bundled fastener practice photos.
+  const fastenerPhotos = new Map([
+    [15590, 0xa775a2d1], [105186, 0xd138cf75], [163674, 0x6c7b9e4f],
+    [138792, 0xb1d5af3e], [148122, 0x18625dae]
+  ]);
+
+  async function isPracticePhoto(entry) {
+    const file = entry.file || await entry.getFile();
+    return fastenerPhotos.has(file.size) &&
+      ZipWriter.crc(new Uint8Array(await file.arrayBuffer())) === fastenerPhotos.get(file.size);
+  }
+
   async function exportImage(item) {
     const file = await item.imageEntry.getFile();
     const bytes = new Uint8Array(await file.arrayBuffer());
@@ -1320,9 +1332,10 @@ figcaption { margin-top:5px; line-height:1.25; }
       this.addedPhotos = new Map();
     }
 
-    photoItem(entry, labelEntry) {
+    async photoItem(entry, labelEntry) {
       return {
         name: entry.name, stem: stem(entry.name), imageEntry: entry, labelEntry,
+        practice: await isPracticePhoto(entry),
         status: 'unlabeled', boxes: [], errors: [], width: 0, height: 0, totalBoxes: 0
       };
     }
@@ -1369,7 +1382,7 @@ figcaption { margin-top:5px; line-height:1.25; }
       this.images = [];
       for (const i of imgs.sort((a, b) => this.comparePhotos(a, b))) {
         const le = labMap.get(stem(i.name).toLocaleLowerCase());
-        const item = this.photoItem(i, le);
+        const item = await this.photoItem(i, le);
         if (le) await this.validateItem(item);
         this.images.push(item);
       }
@@ -1380,6 +1393,11 @@ figcaption { margin-top:5px; line-height:1.25; }
         .map(l => l.name);
 
       return this;
+    }
+
+    get exportName() {
+      return this.images.length && this.images.every(image => image.practice)
+        ? 'Practice_labels.zip' : 'Labeled_data.zip';
     }
 
     /** Lazily decode natural width/height for an image entry. */
@@ -2543,7 +2561,7 @@ figcaption { margin-top:5px; line-height:1.25; }
       $('confirmDownload').onclick = () => {
         this.needsDownload = false;
         this.checkpoint();
-        if (this.draftDownload) {
+        if (this.dismissAfterDownload) {
           $('downloadDialog').close();
           if (!$('setup').classList.contains('hidden')) this.renderSummary();
           return;
@@ -2750,7 +2768,7 @@ figcaption { margin-top:5px; line-height:1.25; }
           if (inWorkbench) {
             this.model.addedPhotos.set(filename, this.model.addedPhotos.size);
             const entry = {name: filename, getFile: () => this.store.readFile('images/' + filename)};
-            this.model.images.push(this.model.photoItem(entry));
+            this.model.images.push(await this.model.photoItem(entry));
           }
           added++;
           if (name !== original) renamed++;
@@ -3165,6 +3183,7 @@ figcaption { margin-top:5px; line-height:1.25; }
       const ready = canArchive && !s.unlabeled && !s.invalid && !pending;
       const started = s.total > s.unlabeled;
       $('trainingZipBtn').classList.toggle('hidden', !ready);
+      if (ready) $('trainingZipBtn').textContent = 'Download ' + this.model.exportName;
       $('remainingBtn').classList.toggle('hidden', !started || !s.unlabeled);
       $('remainingBtn').textContent = `Label remaining photos (${s.unlabeled})`;
       $('invalidBtn').classList.toggle('hidden', !s.invalid);
@@ -3861,12 +3880,14 @@ figcaption { margin-top:5px; line-height:1.25; }
         const u = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = u;
-        a.download = draft ? 'Labeler-draft.zip' : 'Labeled_data.zip';
+        a.download = draft ? 'Labeler-draft.zip' : this.model.exportName;
         a.click();
-        this.draftDownload = draft;
+        const practice = a.download === 'Practice_labels.zip';
+        this.dismissAfterDownload = draft || practice;
         $('downloadTitle').textContent = 'Check your download';
         $('downloadInstructions').textContent = draft
           ? 'Find Labeler-draft.zip in your downloads. It contains your saved labels. Reopen it with Open a ZIP.'
+          : practice ? 'Practice_labels.zip contains your practice work. Return to Part 5A and choose the object your team wants to pitch.'
           : 'Find Labeled_data.zip in your downloads before you continue to training.';
         $('confirmDownload').classList.remove('hidden');
         $('trainingStep').classList.add('hidden');

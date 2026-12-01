@@ -40,7 +40,7 @@ Use these five photos to practice labeling `bolt` and `hex_nut`. Choose the work
 
 **Open dataset folder.** Create an empty folder called `My Dataset` and open it in the labeler in desktop Chrome or Edge. Select **Create Missing Items**, unzip the **Unlabeled photos** download above and copy the five JPGs into `My Dataset/images/`. Click **Refresh Dataset** and continue from step 3 of the [walkthrough](#your-first-dataset).
 
-You can keep the washers photo aside to test for false detections. When every included photo has been reviewed, click **Finish & exit** and download **Labeled_data.zip**. Keep the photo credits from the pack with any copy you share. [Photo sources and licenses](docs/guide/photo-credits.md)
+Once you can draw, adjust, and save a box, switch to the object your team wants to pitch. If you finish and export the practice photos, the Labeler saves **Practice_labels.zip**. For Colab, choose **Labeled_data.zip** from your team's dataset or the original labeled detection ZIP from Roboflow. Keep the photo credits from the practice pack with any copy you share. [Photo sources and licenses](docs/guide/photo-credits.md)
 
 ## Open or add images
 

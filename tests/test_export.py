@@ -134,6 +134,26 @@ def run(browser, output):
     print("PASS 24 frames, 22 boxes, 3 backgrounds, EXIF portrait, ZIP bytes and coordinates, reopen, zero HTTP requests", flush=True)
 
 
+def check_practice_export(browser, output):
+    root = Path(__file__).resolve().parents[1]
+    page = browser.new_page(accept_downloads=True)
+    page.goto((root / "index.html").as_uri())
+    page.locator("#zipImagesInput").set_input_files(root / "examples/fasteners/fastener-labeled-dataset.zip")
+    page.get_by_role("button", name="Label remaining photos (1)").click()
+    dismiss_box_guide(page)
+    confirm_no_object(page)
+    page.locator("#backSetupBtn").click()
+    with page.expect_download() as pending:
+        page.get_by_role("button", name="Download Practice_labels.zip", exact=True).click()
+    assert pending.value.suggested_filename == "Practice_labels.zip"
+    pending.value.save_as(output / "Practice_labels.zip")
+    expect(page.locator("#downloadInstructions")).to_contain_text("Return to Part 5A")
+    page.locator("#confirmDownload").click()
+    expect(page.locator("#trainingStep")).to_be_hidden()
+    expect(page.locator("#downloadDialog")).to_be_hidden()
+    page.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--channel", default="chrome")
@@ -144,4 +164,5 @@ if __name__ == "__main__":
         out.mkdir(parents=True, exist_ok=True)
         browser = pw.chromium.launch(channel=args.channel)
         run(browser, out)
+        check_practice_export(browser, out)
         browser.close()
